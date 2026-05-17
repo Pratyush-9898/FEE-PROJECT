@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Weather App - Get real-time weather information for any city worldwide. Check temperature, humidity, wind speed, and more.">
+    <title>Weather App — Real-Time City Weather</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-particles" id="bgParticles"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                    <circle cx="12" cy="12" r="5"/>
+                </svg>
+                <h1>Weather App</h1>
+            </div>
+            <p class="tagline">Real-time weather at your fingertips</p>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <form id="searchForm" class="search-form" autocomplete="off">
+                <div class="input-wrapper">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input
+                        type="text"
+                        id="cityInput"
+                        class="city-input"
+                        placeholder="Search any city..."
+                        maxlength="60"
+                        aria-label="Enter city name"
+                    >
+                    <button type="submit" id="searchBtn" class="search-btn" aria-label="Search weather">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <p id="validationMsg" class="validation-msg" role="alert"></p>
+            </form>
+        </section>
+
+        <!-- Recent Searches -->
+        <section id="recentSection" class="recent-section hidden">
+            <div class="recent-header">
+                <h2>Recent Searches</h2>
+                <button id="clearHistoryBtn" class="clear-btn" aria-label="Clear search history">Clear All</button>
+            </div>
+            <div id="recentList" class="recent-list"></div>
+        </section>
+
+        <!-- Loading State -->
+        <section id="loadingState" class="loading-state hidden">
+            <div class="loader-ring">
+                <div></div><div></div><div></div><div></div>
+            </div>
+            <p class="loading-text">Fetching weather data...</p>
+        </section>
+
+        <!-- Error State -->
+        <section id="errorState" class="error-state hidden">
+            <div class="error-icon-wrapper">
+                <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 8v4M12 16h.01"/>
+                </svg>
+            </div>
+            <p id="errorMsg" class="error-msg"></p>
+            <button id="retryBtn" class="retry-btn">Try Again</button>
+        </section>
+
+        <!-- Weather Display -->
+        <section id="weatherDisplay" class="weather-display hidden">
+            <!-- Main Weather Card -->
+            <div class="weather-card main-card">
+                <div class="card-glow"></div>
+                <div class="weather-main">
+                    <div class="weather-info">
+                        <div class="city-name-wrapper">
+                            <h2 id="cityName" class="city-name"></h2>
+                            <span id="countryCode" class="country-badge"></span>
+                        </div>
+                        <p id="weatherDate" class="weather-date"></p>
+                        <p id="weatherDesc" class="weather-desc"></p>
+                    </div>
+                    <div class="weather-icon-wrapper">
+                        <img id="weatherIcon" class="weather-icon" alt="Weather condition icon" src="" loading="lazy">
+                    </div>
+                </div>
+                <div class="temperature-section">
+                    <span id="temperature" class="temperature"></span>
+                    <div class="temp-extra">
+                        <div class="feels-like">
+                            <span class="label">Feels like</span>
+                            <span id="feelsLike" class="value"></span>
+                        </div>
+                        <div class="temp-range">
+                            <span class="high">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                                <span id="tempHigh"></span>
+                            </span>
+                            <span class="low">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                                <span id="tempLow"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detail Cards Grid -->
+            <div class="details-grid">
+                <div class="detail-card" id="humidityCard">
+                    <div class="detail-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        </svg>
+                    </div>
+                    <div class="detail-info">
+                        <span class="detail-label">Humidity</span>
+                        <span id="humidity" class="detail-value"></span>
+                    </div>
+                    <div class="detail-bar">
+                        <div id="humidityBar" class="detail-bar-fill"></div>
+                    </div>
+                </div>
+
+                <div class="detail-card" id="windCard">
+                    <div class="detail-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+                        </svg>
+                    </div>
+                    <div class="detail-info">
+                        <span class="detail-label">Wind Speed</span>
+                        <span id="windSpeed" class="detail-value"></span>
+                    </div>
+                </div>
+
+                <div class="detail-card" id="pressureCard">
+                    <div class="detail-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                    </div>
+                    <div class="detail-info">
+                        <span class="detail-label">Pressure</span>
+                        <span id="pressure" class="detail-value"></span>
+                    </div>
+                </div>
+
+                <div class="detail-card" id="visibilityCard">
+                    <div class="detail-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </div>
+                    <div class="detail-info">
+                        <span class="detail-label">Visibility</span>
+                        <span id="visibility" class="detail-value"></span>
+                    </div>
+                </div>
+
+                <div class="detail-card" id="sunriseCard">
+                    <div class="detail-icon sunrise-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 18a5 5 0 0 0-10 0"/>
+                            <path d="M12 2v7M4.22 10.22l1.42 1.42M1 18h2M21 18h2M18.36 11.64l1.42-1.42"/>
+                            <path d="M23 22H1M8 6l4-4 4 4"/>
+                        </svg>
+                    </div>
+                    <div class="detail-info">
+                        <span class="detail-label">Sunrise</span>
+                        <span id="sunrise" class="detail-value"></span>
+                    </div>
+                </div>
+
+                <div class="detail-card" id="sunsetCard">
+                    <div class="detail-icon sunset-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 18a5 5 0 0 0-10 0"/>
+                            <path d="M12 9v7M4.22 10.22l1.42 1.42M1 18h2M21 18h2M18.36 11.64l1.42-1.42"/>
+                            <path d="M23 22H1M16 5l-4 4-4-4"/>
+                        </svg>
+                    </div>
+                    <div class="detail-info">
+                        <span class="detail-label">Sunset</span>
+                        <span id="sunset" class="detail-value"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Powered by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> — Free Weather API</p>
+        </footer>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
